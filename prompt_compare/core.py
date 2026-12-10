@@ -1,31 +1,19 @@
 """Core comparison logic for prompt variants."""
 
+import json
 import subprocess
 import sys
 from pathlib import Path
 
-from .rubric import score_rubric
+from .rubric import score_rubric, DEFAULT_RUBRIC
 from .report import format_markdown, to_json
 
 
 def run_variant(prompt: str, endpoint: str, model: str = "gpt-3.5-turbo") -> str:
     """Run a single prompt variant against an OpenAI-compatible or Ollama endpoint.
 
-    Tries ollama first, then falls back to a generic curl-based OpenAI-compatible call.
+    Tries OpenAI-compatible first, then falls back to Ollama.
     """
-    # Try Ollama
-    try:
-        result = subprocess.run(
-            ["ollama", "run", model, prompt],
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        if result.returncode == 0:
-            return result.stdout.strip()
-    except Exception:
-        pass
-
     # Try OpenAI-compatible via curl
     try:
         curl_cmd = [
@@ -47,13 +35,25 @@ def run_variant(prompt: str, endpoint: str, model: str = "gpt-3.5-turbo") -> str
         ]
         result = subprocess.run(curl_cmd, capture_output=True, text=True, timeout=30)
         if result.returncode == 0:
-            import json as _json
-            data = _json.loads(result.stdout)
+            data = json.loads(result.stdout)
             return data.get("choices", [{}])[0].get("message", {}).get("content", "")
     except Exception:
         pass
 
-    return f"[ERROR: Failed to get response from {endpoint}"]
+    # Try Ollama
+    try:
+        result = subprocess.run(
+            ["ollama", "run", model, prompt],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if result.returncode == 0:
+            return result.stdout.strip()
+    except Exception:
+        pass
+
+    return "[ERROR: Failed to get response from " + (endpoint or "unknown") + "]"
 
 
 def compare_variants(

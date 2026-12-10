@@ -1,5 +1,7 @@
 """Pytest tests for the report module - offline, no API keys required."""
 
+import json
+
 from prompt_compare.report import format_markdown, to_json
 
 
