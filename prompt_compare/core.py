@@ -9,36 +9,37 @@ from .rubric import score_rubric, DEFAULT_RUBRIC
 from .report import format_markdown, to_json
 
 
-def run_variant(prompt: str, endpoint: str, model: str = "gpt-3.5-turbo") -> str:
+def run_variant(prompt: str, endpoint: str | None, model: str = "gpt-3.5-turbo") -> str:
     """Run a single prompt variant against an OpenAI-compatible or Ollama endpoint.
 
-    Tries OpenAI-compatible first, then falls back to Ollama.
+    Tries OpenAI-compatible first (if endpoint provided), then falls back to Ollama.
     """
-    # Try OpenAI-compatible via curl
-    try:
-        curl_cmd = [
-            "curl",
-            "-s",
-            "-X",
-            "POST",
-            f"{endpoint}/v1/chat/completions",
-            "-H",
-            "Content-Type: application/json",
-            "-d",
-            json.dumps(
-                {
-                    "model": model,
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.7,
-                }
-            ),
-        ]
-        result = subprocess.run(curl_cmd, capture_output=True, text=True, timeout=30)
-        if result.returncode == 0:
-            data = json.loads(result.stdout)
-            return data.get("choices", [{}])[0].get("message", {}).get("content", "")
-    except Exception:
-        pass
+    # Try OpenAI-compatible only if endpoint is provided
+    if endpoint:
+        try:
+            curl_cmd = [
+                "curl",
+                "-s",
+                "-X",
+                "POST",
+                f"{endpoint}/v1/chat/completions",
+                "-H",
+                "Content-Type: application/json",
+                "-d",
+                json.dumps(
+                    {
+                        "model": model,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "temperature": 0.7,
+                    }
+                ),
+            ]
+            result = subprocess.run(curl_cmd, capture_output=True, text=True, timeout=30)
+            if result.returncode == 0:
+                data = json.loads(result.stdout)
+                return data.get("choices", [{}])[0].get("message", {}).get("content", "")
+        except Exception:
+            pass
 
     # Try Ollama
     try:

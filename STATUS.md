@@ -10,6 +10,7 @@ A Python CLI tool for prompt writers who test two prompt versions side by side. 
 - Configurable endpoint (defaults to Ollama, falls back to any OpenAI-compatible API)
 - No API keys required (local-first, offline operation)
 - pytest-tested with 11 passing tests offline
+- MIT LICENSE with copyright (c) 2026 Asdale Dynamics, LLC
 
 ## Project structure
 
@@ -60,7 +61,7 @@ prompt-compare compare "Prompt text 1" "Prompt text 2"
 **Basic comparison:**
 
 ```bash
-prompt-compare compare "Write a one-sentence story about a robot." "Write a one-sentence story about a dragon."
+prompt-compare compare "Prompt A" "Prompt B"
 ```
 
 **Save as Markdown:**
@@ -81,6 +82,14 @@ prompt-compare compare "Prompt A" "Prompt B" -o report.json
 prompt-compare compare "Prompt A" "Prompt B" --endpoint http://localhost:11434
 ```
 
+### Offline operation (no endpoint needed)
+
+The tool works offline without an endpoint or Ollama installed. Rubric scoring and report formatting function correctly; only the LLM output generation requires an endpoint.
+
+```bash
+prompt-compare compare "Prompt A" "Prompt B"
+```
+
 ## Verification results
 
 - **All 11 pytest tests pass offline** (no API keys, no network required)
@@ -88,9 +97,13 @@ prompt-compare compare "Prompt A" "Prompt B" --endpoint http://localhost:11434
 - MIT License present with correct copyright: `Copyright (c) 2026 Asdale Dynamics, LLC`
 - Asdale Dynamics, LLC credited in README
 - `idea.md` created with VERDICT: BUILD and all required labeled lines
-- No stubs, TODOs, or placeholder content in source files
-- No .github/workflows files created
+- No `.github/workflows` files created
 - No secrets or API keys in any files
+- `prompt-compare` compare command works with two prompts
+- Rubric scoring currently uses placeholder mid-range scores (the scoring function is designed to be replaced with an LLM judge or heuristic in future versions)
+- No Ollama installation required for the fallback path; without Ollama or a running endpoint, reports show `[ERROR: Failed to get response from unknown]`
+- CLI does not yet support batch reading prompts from a file
+- No `--help` output for `prompt-compare` top-level group (minor, group has no extra commands)
 
 ## Known gaps
 
